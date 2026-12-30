@@ -81,11 +81,11 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--border);text-align:center;}
   <div class="srcgrid">
     <div class="panel">
       <h2>Shot A — Reference (locked)</h2>
-      <canvas id="aCanvas" class="srccanvas" width="400" height="225"></canvas>
+      <canvas id="aCanvas" class="srccanvas" width="480" height="270"></canvas>
     </div>
     <div class="panel">
       <h2>Shot B — Grade This</h2>
-      <canvas id="bCanvas" class="srccanvas" width="400" height="225"></canvas>
+      <canvas id="bCanvas" class="srccanvas" width="480" height="270"></canvas>
       <div class="btnrow">
         <button class="filebtn" style="position:relative;overflow:hidden;">📁 B-r jonno nijer clip
           <input type="file" id="fileInput" accept="video/*,image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;">
@@ -135,6 +135,9 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--border);text-align:center;}
 </div>
 
 <script>
+let sharedImage = false;
+const controls = Array.from(document.querySelectorAll('input[type="range"]'));
+const controlsAtDefault = () => controls.every(control => control.value === control.defaultValue);
 const aCanvas=document.getElementById('aCanvas'), aCtx=aCanvas.getContext('2d');
 const bCanvas=document.getElementById('bCanvas'), bCtx=bCanvas.getContext('2d');
 const wfCanvas=document.getElementById('wfCanvas'), wfCtx=wfCanvas.getContext('2d');
@@ -209,6 +212,11 @@ function resetSliders(){ ['lift','gain','gamma','sat','temp','tint'].forEach(id=
 document.getElementById('resetBtn').addEventListener('click',()=>{resetSliders(); regradeB();});
 
 function regradeB(){
+  if (sharedImage && controlsAtDefault()) {
+    bCtx.putImageData(rawB,0,0);
+    computeScopes(rawA.data, rawB.data);
+    return;
+  }
   if(!rawB) return;
   const s=getCtrls();
   const out=bCtx.createImageData(W,H);
@@ -334,6 +342,32 @@ document.getElementById('fileInput').addEventListener('change',(e)=>{
 
 document.getElementById('newChallengeBtn').addEventListener('click', newChallenge);
 newChallenge();
+
+// The course workspace owns the image and keeps each lesson's controls separate.
+window.sharedGrade = {
+  setInput(input, original, reset) {
+    sharedImage = true;
+    if (reset) {
+      for (const control of controls) {
+        control.value = control.defaultValue;
+        document.getElementById(control.id + 'Val').textContent = control.value;
+      }
+    }
+    rawA = original;
+    rawB = input;
+    aCtx.putImageData(rawA,0,0);
+    regradeB();
+    for (const id of ['newChallengeBtn', 'checkBtn', 'peekBtn', 'timerBtn', 'feedback', 'fileInput']) {
+      const element = document.getElementById(id);
+      if (element) (element.closest('.filebtn') || element).style.display = 'none';
+    }
+    const label = document.getElementById('modeLabel') || document.querySelector('.sub');
+    if (label) label.textContent = 'Shared image · Compare the current grade with the original.';
+  },
+  output(input) {
+    return controlsAtDefault() ? input : bCtx.getImageData(0,0,W,H);
+  }
+};
 </script>
 </body>
 </html>
