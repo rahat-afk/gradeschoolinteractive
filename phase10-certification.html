@@ -59,6 +59,13 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--border);text-align:center;}
 .feedback.show{display:block;}
 .feedback.ok{background:color-mix(in srgb, var(--good) 15%, transparent);border:1px solid var(--good);}
 .feedback.no{background:color-mix(in srgb, var(--bad) 15%, transparent);border:1px solid var(--bad);}
+.certification-card{
+  border:1px solid #c88b2c;border-top:6px solid #e89b2c;
+  background:color-mix(in srgb,var(--panel) 90%,#ffbb42);
+}
+.certification-card .sub{margin:6px 0 0;}
+.certification-card a{display:inline-flex;align-items:center;min-height:44px;color:var(--text);text-underline-offset:.25em;}
+@media(max-width:860px){.certification-card > a{display:none;}}
 </style>
 <link rel="stylesheet" href="responsive.css">
 <script src="responsive.js" defer></script>
@@ -80,8 +87,11 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--border);text-align:center;}
 <a href="phase10-certification.html" aria-current="page">10 — Final Certification Project</a>
 </div></details></nav>
 
-  <h1>Phase 10 — Final Certification Project 🏆</h1>
-  <div class="sub">Mock delivery batch: 3-ta shot — shob legal, matched, ar clean/neutral kore QC pass koro.</div>
+  <header class="panel certification-card">
+    <a href="index.html">← Course home</a>
+    <h1>Phase 10 — Final Certification Project</h1>
+    <div class="sub">Mock delivery batch: 3-ta shot — shob legal, matched, ar clean/neutral kore QC pass koro.</div>
+  </header>
 
   <div class="tabs" id="tabs"></div>
 
@@ -128,6 +138,9 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--border);text-align:center;}
 </div>
 
 <script>
+let sharedImage = false;
+const controls = Array.from(document.querySelectorAll('input[type="range"]'));
+const controlsAtDefault = () => controls.every(control => control.value === control.defaultValue);
 const srcCanvas=document.getElementById('srcCanvas'), srcCtx=srcCanvas.getContext('2d');
 const wfCanvas=document.getElementById('wfCanvas'), wfCtx=wfCanvas.getContext('2d');
 const vsCanvas=document.getElementById('vsCanvas'), vsCtx=vsCanvas.getContext('2d');
@@ -219,6 +232,7 @@ document.getElementById('resetBtn').addEventListener('click',()=>{
 });
 
 function gradeData(shot){
+  if (sharedImage && controlsAtDefault()) return shot.raw;
   const out=new ImageData(W,H);
   const src=shot.raw.data, dst=out.data;
   for(let i=0;i<src.length;i+=4){
@@ -321,6 +335,32 @@ document.getElementById('qcBtn').addEventListener('click',()=>{
 
 newBatch();
 document.getElementById('newBatchBtn').addEventListener('click', newBatch);
+
+// The course workspace owns the image and keeps each lesson's controls separate.
+window.sharedGrade = {
+  setInput(input, original, reset) {
+    sharedImage = true;
+    if (reset) {
+      for (const control of controls) {
+        control.value = control.defaultValue;
+        document.getElementById(control.id + 'Val').textContent = control.value;
+      }
+    }
+    const ctrls = Object.fromEntries(controls.map(control => [control.id, Number(control.value)]));
+    shots = [{raw: input, ctrls, done: false}];
+    active = 0;
+    loadShot(0);
+    for (const id of ['newBatchBtn', 'qcBtn', 'tabs', 'resultTable', 'scoreDisplay', 'fileInput']) {
+      const element = document.getElementById(id);
+      if (element) (element.closest('.filebtn') || element).style.display = 'none';
+    }
+    const label = document.querySelector('.certification-card .sub');
+    if (label) label.textContent = 'Shared image · Apply your final adjustments. Chart-based certification scoring is available in the standalone lesson.';
+  },
+  output(input) {
+    return controlsAtDefault() ? input : srcCtx.getImageData(0,0,W,H);
+  }
+};
 </script>
 </body>
 </html>

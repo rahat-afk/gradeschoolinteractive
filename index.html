@@ -25,21 +25,92 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 h1{font-size:1.4rem;margin:0;}
 .brand{font-size:.78rem;font-weight:700;letter-spacing:.05em;color:var(--muted);}
 .sub{color:var(--muted);font-size:.92rem;margin:6px 0 26px;line-height:1.5;}
-.phase-list{display:flex;flex-direction:column;gap:10px;}
 .card{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--text);transition:border-color .15s;}
 .card:hover{border-color:var(--accent);}
 .num{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem;color:var(--muted);width:20px;flex:none;}
-.emoji{font-size:1.4rem;flex:none;}
 .info{flex:1;min-width:0;}
 .title{font-weight:700;font-size:.95rem;}
 .desc{font-size:.78rem;color:var(--muted);margin-top:2px;}
 .arrow{color:var(--accent);font-size:1.1rem;flex:none;}
+/* Each preview uses a different color-grading motif. */
+.phase-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.phase-list .card{display:grid;grid-template-columns:1fr auto;align-content:start;gap:10px;padding:16px;min-width:0;}
+.num{grid-column:1/-1;width:auto;}
+.phase-list .card{
+  background:color-mix(in srgb,var(--panel) 93%,var(--ink));
+  border-color:color-mix(in srgb,var(--border) 70%,var(--ink));
+}
+.phase-list .card:hover{border-color:var(--ink);}
+.card-art{
+  grid-column:1/-1;grid-row:1;position:relative;isolation:isolate;
+  height:124px;overflow:hidden;border-radius:7px;
+  background:repeating-linear-gradient(113deg,#ffffff0e 0 1px,transparent 1px 4px),var(--ink);
+}
+.card-art::before,.card-art::after{
+  content:"";position:absolute;inset:18% 21%;border-radius:3px;
+  box-shadow:3px 6px 10px #21132a55;
+}
+.card-art::before{background:var(--paper);transform:rotate(-11deg);}
+.card-art::after{
+  background:repeating-linear-gradient(98deg,#ffffff12 0 1px,transparent 1px 3px),var(--art);
+  transform:rotate(8deg);
+}
+.card:nth-child(1){
+  --ink:#1768df;--paper:#ffcf56;
+  --art:linear-gradient(150deg,transparent 41%,#9bffcf 42% 45%,transparent 46%),repeating-linear-gradient(0deg,#142c64 0 13px,#3064ad 13px 14px);
+}
+.card:nth-child(2){
+  --ink:#ed691f;--paper:#481a69;
+  --art:radial-gradient(circle at 69% 36%,#fff0aa 0 18%,transparent 19%),linear-gradient(145deg,#422061 20%,#e52d49 63%,#ffc34a);
+}
+.card:nth-child(3){
+  --ink:#0eaaa5;--paper:#183c83;
+  --art:linear-gradient(110deg,#348af5 0 34%,#fffae5 35% 63%,#f88d35 64%);
+}
+.card:nth-child(4){
+  --ink:#8440cf;--paper:#f7aa56;
+  --art:linear-gradient(135deg,#26153c 25%,#653296 25% 50%,#cc88ef 50% 75%,#faf1dc 75%);
+}
+.card:nth-child(5){
+  --ink:#db376c;--paper:#ffd079;
+  --art:radial-gradient(ellipse at center,#ffc095 0 20%,#e77d6b 21% 36%,#ac375c 37% 53%,#652450 54%);
+}
+.card:nth-child(6){
+  --ink:#258c58;--paper:#efc539;
+  --art:repeating-linear-gradient(90deg,transparent 0 16px,#ffffff55 16px 17px),linear-gradient(0deg,#ff604e 17%,#184d43 18% 82%,#ff604e 83%);
+}
+.card:nth-child(7){
+  --ink:#175fa7;--paper:#f78a66;
+  --art:linear-gradient(90deg,transparent 47%,#fff0cc 47% 53%,transparent 53%),repeating-linear-gradient(155deg,#10446a 0 20px,#23b4b0 21px 40px,#f5bd6b 41px 60px);
+}
+.card:nth-child(8){
+  --ink:#bf3557;--paper:#38bcae;
+  --art:radial-gradient(circle at 73% 32%,#ffe494 0 15%,transparent 16%),linear-gradient(157deg,#153f60 30%,#288c92 60%,#ed754a 61%,#f8ba60);
+}
+.card:nth-child(9){
+  --ink:#5847b9;--paper:#fb8baa;
+  --art:radial-gradient(ellipse at 70% 34%,#ff6dc8,transparent 46%),radial-gradient(ellipse at 30% 70%,#4ddcf3,transparent 55%),#231846;
+}
+.card:focus-visible,.certification-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+.certification-link{display:inline-flex;align-items:center;gap:12px;min-height:44px;margin-top:16px;color:var(--text);font-weight:700;text-underline-offset:.25em;}
+@media(max-width:700px){.phase-list{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:480px){.phase-list{grid-template-columns:1fr;}}
+#grading-workspace{max-width:1200px;margin:auto;}
+.workspace-nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--panel);}
+.workspace-nav a,.workspace-nav select{display:inline-flex;align-items:center;min-height:44px;color:var(--text);}
+.workspace-nav a{padding:0 8px;text-underline-offset:.2em;}
+.workspace-nav [hidden]{display:none;}
+.workspace-nav select{max-width:100%;background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:0 8px;font:inherit;}
+#workspace-status{margin:12px 16px 0;color:var(--muted);line-height:1.5;}
+#workspace-lessons iframe{display:block;width:100%;border:0;min-height:120px;}
+#workspace-lessons iframe[hidden]{display:none;}
 </style>
 <link rel="stylesheet" href="responsive.css">
 <script src="responsive.js" defer></script>
+<script src="grading-workspace.js" defer></script>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="course-hub">
   <div class="hero">
     <div class="wheel"><div class="ring"></div><div class="gap"></div></div>
     <div>
@@ -52,56 +123,64 @@ h1{font-size:1.4rem;margin:0;}
   <button class="course-toggle" type="button" aria-expanded="false" aria-controls="course-links" hidden>Course menu</button>
   <nav class="phase-list" id="course-links" aria-label="Course phases">
     <a class="card" href="phase1-scope-literacy.html">
-      <div class="num">01</div><div class="emoji">🎚️</div>
+      <div class="num">01</div><div class="card-art" aria-hidden="true"></div>
       <div class="info"><div class="title">Scope Literacy</div><div class="desc">Waveform, vectorscope, parade pore problem diagnose kora shikho</div></div>
-      <div class="arrow">→</div>
+      <div class="arrow" aria-hidden="true">→</div>
     </a>
     <a class="card" href="phase2-exposure-correction.html">
-      <div class="num">02</div><div class="emoji">🌗</div>
+      <div class="num">02</div><div class="card-art" aria-hidden="true"></div>
       <div class="info"><div class="title">Exposure Correction</div><div class="desc">Lift / Gamma / Gain diye shadow-mid-highlight IRE target-e ano</div></div>
-      <div class="arrow">→</div>
+      <div class="arrow" aria-hidden="true">→</div>
     </a>
     <a class="card" href="phase3-white-balance.html">
-      <div class="num">03</div><div class="emoji">🎨</div>
+      <div class="num">03</div><div class="card-art" aria-hidden="true"></div>
       <div class="info"><div class="title">White Balance</div><div class="desc">Temp / Tint diye color cast remove kore neutral kore ano</div></div>
-      <div class="arrow">→</div>
+      <div class="arrow" aria-hidden="true">→</div>
     </a>
     <a class="card" href="phase4-contrast-range.html">
-      <div class="num">04</div><div class="emoji">📈</div>
+      <div class="num">04</div><div class="card-art" aria-hidden="true"></div>
       <div class="info"><div class="title">Contrast & Dynamic Range</div><div class="desc">Flat/log shot stretch koro, over-contrast shot compress koro</div></div>
-      <div class="arrow">→</div>
+      <div class="arrow" aria-hidden="true">→</div>
     </a>
     <a class="card" href="phase5-saturation-skintone.html">
-      <div class="num">05</div><div class="emoji">💅</div>
+      <div class="num">05</div><div class="card-art" aria-hidden="true"></div>
       <div class="info"><div class="title">Saturation & Skin Tone</div><div class="desc">Vectorscope target box-e saturation ano, skin line respect kore</div></div>
-      <div class="arrow">→</div>
+      <div class="arrow" aria-hidden="true">→</div>
     </a>
     <a class="card" href="phase6-legal-gamut.html">
-      <div class="num">06</div><div class="emoji">⚖️</div>
+      <div class="num">06</div><div class="card-art" aria-hidden="true"></div>
       <div class="info"><div class="title">Legal Range & Gamut Check</div><div class="desc">Broadcast-legal 7.5–100 IRE ar gamut-safe color maintain koro</div></div>
-      <div class="arrow">→</div>
+      <div class="arrow" aria-hidden="true">→</div>
     </a>
     <a class="card" href="phase7-shot-matching.html">
-      <div class="num">07</div><div class="emoji">🔗</div>
+      <div class="num">07</div><div class="card-art" aria-hidden="true"></div>
       <div class="info"><div class="title">Shot Matching</div><div class="desc">Ek shot-ke reference shot-er scope profile-e match koro</div></div>
-      <div class="arrow">→</div>
+      <div class="arrow" aria-hidden="true">→</div>
     </a>
     <a class="card" href="phase8-creative-look.html">
-      <div class="num">08</div><div class="emoji">🎬</div>
+      <div class="num">08</div><div class="card-art" aria-hidden="true"></div>
       <div class="info"><div class="title">Creative Look & Scope Discipline</div><div class="desc">Split-tone diye assigned look banao, scope legal rekhe</div></div>
-      <div class="arrow">→</div>
+      <div class="arrow" aria-hidden="true">→</div>
     </a>
     <a class="card" href="phase9-blind-diagnosis.html">
-      <div class="num">09</div><div class="emoji">🙈</div>
+      <div class="num">09</div><div class="card-art" aria-hidden="true"></div>
       <div class="info"><div class="title">Blind Diagnosis Mode</div><div class="desc">Preview blur — shudhu scope diye shob issue fix koro</div></div>
-      <div class="arrow">→</div>
-    </a>
-    <a class="card" href="phase10-certification.html">
-      <div class="num">10</div><div class="emoji">🏆</div>
-      <div class="info"><div class="title">Final Certification Project</div><div class="desc">3-shot mock delivery batch grade kore QC score 90%+ paao</div></div>
-      <div class="arrow">→</div>
+      <div class="arrow" aria-hidden="true">→</div>
     </a>
   </nav>
+  <a class="certification-link" href="phase10-certification.html">Phase 10 · Final Certification Project <span aria-hidden="true">→</span></a>
 </div>
+<section id="grading-workspace" hidden aria-label="Grading workspace">
+  <nav class="workspace-nav" aria-label="Grading phases">
+    <a href="#" id="workspace-home">All cards</a>
+    <label for="workspace-phase">Phase</label>
+    <select id="workspace-phase"></select>
+    <a id="workspace-previous">Previous</a>
+    <a id="workspace-next">Next phase</a>
+    <a id="workspace-certification" href="phase10-certification.html" target="_blank" rel="noopener" hidden>Open certification challenge</a>
+  </nav>
+  <p id="workspace-status" role="status"></p>
+  <div id="workspace-lessons"></div>
+</section>
 </body>
 </html>

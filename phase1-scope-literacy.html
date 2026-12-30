@@ -351,6 +351,23 @@ document.getElementById('fileInput').addEventListener('change', (e)=>{
 });
 
 newChallenge();
+
+// The course workspace owns the image and keeps each lesson's controls separate.
+window.sharedGrade = {
+  setInput(input) {
+    srcCtx.putImageData(input,0,0);
+    computeScopes();
+    for (const id of ['newChallengeBtn', 'quizPanel']) {
+      const element = document.getElementById(id);
+      if (element) (element.closest('.filebtn') || element).style.display = 'none';
+    }
+    const label = document.getElementById('modeLabel') || document.querySelector('h1').nextElementSibling;
+    if (label) label.textContent = 'Shared image · Use the scopes to inspect your source.';
+  },
+  output(input) {
+    return input;
+  }
+};
 </script>
 </body>
 </html>

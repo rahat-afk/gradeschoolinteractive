@@ -136,6 +136,9 @@ td,th{padding:4px 6px;border-bottom:1px solid var(--border);text-align:center;}
 </div>
 
 <script>
+let sharedImage = false;
+const controls = Array.from(document.querySelectorAll('input[type="range"]'));
+const controlsAtDefault = () => controls.every(control => control.value === control.defaultValue);
 const srcCanvas=document.getElementById('srcCanvas'), srcCtx=srcCanvas.getContext('2d');
 const wfCanvas=document.getElementById('wfCanvas'), wfCtx=wfCanvas.getContext('2d');
 const vsCanvas=document.getElementById('vsCanvas'), vsCtx=vsCanvas.getContext('2d');
@@ -198,6 +201,11 @@ function resetSliders(){ document.getElementById('sat').value=0; document.getEle
 document.getElementById('resetBtn').addEventListener('click',()=>{resetSliders(); regrade();});
 
 function regrade(){
+  if (sharedImage && controlsAtDefault()) {
+    srcCtx.putImageData(rawData,0,0);
+    computeScopes(rawData.data);
+    return;
+  }
   if(!rawData) return;
   const factor=getSat();
   const out=srcCtx.createImageData(W,H);
@@ -329,6 +337,30 @@ document.getElementById('fileInput').addEventListener('change',(e)=>{
 
 document.getElementById('newChallengeBtn').addEventListener('click', newChallenge);
 newChallenge();
+
+// The course workspace owns the image and keeps each lesson's controls separate.
+window.sharedGrade = {
+  setInput(input, original, reset) {
+    sharedImage = true;
+    if (reset) {
+      for (const control of controls) {
+        control.value = control.defaultValue;
+        document.getElementById(control.id + 'Val').textContent = control.value;
+      }
+    }
+    rawData = input;
+    regrade();
+    for (const id of ['newChallengeBtn', 'checkBtn', 'peekBtn', 'timerBtn', 'feedback', 'fileInput']) {
+      const element = document.getElementById(id);
+      if (element) (element.closest('.filebtn') || element).style.display = 'none';
+    }
+    const label = document.getElementById('modeLabel') || document.querySelector('h1').nextElementSibling;
+    if (label) label.textContent = 'Shared image · Adjust only the controls for this phase.';
+  },
+  output(input) {
+    return controlsAtDefault() ? input : srcCtx.getImageData(0,0,W,H);
+  }
+};
 </script>
 </body>
 </html>
